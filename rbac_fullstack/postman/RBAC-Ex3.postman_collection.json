@@ -1,0 +1,1054 @@
+{
+  "info": {
+    "_postman_id": "8dd3a36a-5fe0-42ad-86ef-55f6c14b88d1",
+    "name": "Ex3 Fullstack RBAC - T01 to T24",
+    "description": "Postman collection aligned with Ex3 Fullstack RBAC specification. Configure RBAC Local environment tokens and IDs after running seed.js.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3001/api/v1"
+    },
+    {
+      "key": "testEmail",
+      "value": ""
+    },
+    {
+      "key": "testUserId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "00 – Lấy token (chạy trước T01–T24)",
+      "item": [
+        {
+          "name": "Login – Super Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/tokens"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login succeeds\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.environment.set(\"superAdminToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login – User Manager",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"{{managerEmail}}\",\n  \"password\": \"{{managerPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/tokens"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login succeeds\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.environment.set(\"managerToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login – Auditor",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"{{auditorEmail}}\",\n  \"password\": \"{{auditorPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/tokens"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login succeeds\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.environment.set(\"auditorToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Login – Member",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"grantType\": \"password\",\n  \"email\": \"{{memberEmail}}\",\n  \"password\": \"{{memberPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": "{{baseUrl}}/auth/tokens"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Login succeeds\", function () { pm.response.to.have.status(200); });",
+                  "if (pm.response.code === 200) pm.environment.set(\"memberToken\", pm.response.json().accessToken);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "T01 - GET users without token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T01 expects 401 UNAUTHENTICATED\", function () { pm.response.to.have.status(401); pm.expect(pm.response.json().error.code).to.eql(\"UNAUTHENTICATED\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T02 - Member cannot read users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{memberToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T02 expects 403 FORBIDDEN\", function () { pm.response.to.have.status(403); pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T03 - Auditor list users with pagination and sorting",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users?page=2&limit=3&sort=fullName",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{auditorToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T03 expects 200 and correct pagination\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta.page).to.eql(2); pm.expect(j.meta.limit).to.eql(3); pm.expect(j.meta).to.have.property(\"totalItems\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T04 - Auditor filters users",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users?q=nguyen&status=active",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{auditorToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T04 expects 200 and matching rows\", function () { pm.response.to.have.status(200); const j=pm.response.json(); pm.expect(j).to.have.property(\"data\"); j.data.forEach(u => { pm.expect((u.fullName+\" \"+u.email).toLowerCase()).to.include(\"nguyen\"); pm.expect(u.status).to.eql(\"active\"); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T05 - Invalid page limit",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users?limit=500",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{auditorToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T05 expects 400 INVALID_QUERY_PARAMETER\", function () { pm.response.to.have.status(400); pm.expect(pm.response.json().error.code).to.eql(\"INVALID_QUERY_PARAMETER\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T06 - Manager creates a user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{testEmail}}\",\"fullName\":\"Postman Test User\",\"phone\":\"+84911112222\",\"password\":\"TestUser@2026\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"testEmail\", \"postman-test-\" + Date.now() + \"@example.com\");"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T06 expects 201, Location and no passwordHash\", function () { pm.response.to.have.status(201); const j=pm.response.json(); pm.expect(j).to.have.property(\"id\"); pm.expect(j).not.to.have.property(\"passwordHash\"); pm.expect(pm.response.headers.get(\"Location\")).to.include(j.id); pm.collectionVariables.set(\"testUserId\", j.id); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T07 - Duplicate email",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"{{testEmail}}\",\"fullName\":\"Duplicate Test User\",\"phone\":null,\"password\":\"TestUser@2026\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T07 expects 409 EMAIL_ALREADY_EXISTS\", function () { pm.response.to.have.status(409); pm.expect(pm.response.json().error.code).to.eql(\"EMAIL_ALREADY_EXISTS\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T08 - Weak password",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"weak-password-{{$timestamp}}@example.com\",\"fullName\":\"Weak Password User\",\"password\":\"123\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T08 expects 400 WEAK_PASSWORD detail\", function () { pm.response.to.have.status(400); const d=pm.response.json().error.details || []; pm.expect(d.some(x => x.issue === \"WEAK_PASSWORD\")).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T09 - Manager attempts to create Super Admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":\"escalation-{{timestamp}}@example.com\",\"fullName\":\"Escalation Test\",\"password\":\"TestUser@2026\",\"roleIds\":[\"{{superAdminRoleId}}\"]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T09 expects 403 PRIVILEGE_ESCALATION\", function () { pm.response.to.have.status(403); pm.expect(pm.response.json().error.code).to.eql(\"PRIVILEGE_ESCALATION\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T10 - Manager updates phone",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{testUserId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"phone\":\"+84911222333\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T10 expects 200 and phone changed\", function () { pm.response.to.have.status(200); pm.expect(pm.response.json().phone).to.eql(\"+84911222333\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T11 - PATCH cannot modify roles",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{testUserId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"roles\":[]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T11 expects 400 FIELD_NOT_ALLOWED\", function () { pm.response.to.have.status(400); const d=pm.response.json().error.details || []; pm.expect(d.some(x => x.issue === \"FIELD_NOT_ALLOWED\" && x.field === \"roles\")).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T12 - User Manager cannot lock self",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users/{{userManagerUserId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"status\":\"locked\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T12 expects 403 SELF_ACTION_FORBIDDEN\", function () { pm.response.to.have.status(403); pm.expect(pm.response.json().error.code).to.eql(\"SELF_ACTION_FORBIDDEN\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T13 - Assign Auditor role twice (idempotent)",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/users/{{testUserId}}/roles/{{auditorRoleId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T13 first assignment expects 204\", function () { pm.response.to.have.status(204); });",
+              "pm.sendRequest({url: pm.environment.get(\"baseUrl\")+\"/users/\"+pm.collectionVariables.get(\"testUserId\")+\"/roles/\"+pm.environment.get(\"auditorRoleId\"), method:\"PUT\", header:{Authorization:\"Bearer \"+pm.environment.get(\"managerToken\")}}, function(err, res) { pm.test(\"T13 second assignment also 204\", function(){ pm.expect(err).to.equal(null); pm.expect(res.code).to.eql(204); }); pm.sendRequest({url:pm.environment.get(\"baseUrl\")+\"/users/\"+pm.collectionVariables.get(\"testUserId\")+\"/roles\", method:\"GET\", header:{Authorization:\"Bearer \"+pm.environment.get(\"managerToken\")}}, function(err2, res2){ pm.test(\"T13 role is stored only once\", function(){ pm.expect(err2).to.equal(null); const ids=res2.json().data.map(r=>r.id); pm.expect(ids.filter(id=>id===pm.environment.get(\"auditorRoleId\")).length).to.eql(1); }); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T14 - Manager cannot assign Super Admin",
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "url": "{{baseUrl}}/users/{{testUserId}}/roles/{{superAdminRoleId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T14 expects 403 PRIVILEGE_ESCALATION\", function () { pm.response.to.have.status(403); pm.expect(pm.response.json().error.code).to.eql(\"PRIVILEGE_ESCALATION\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T15 - Revoke manager role and old token loses permission",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/users/{{userManagerUserId}}/roles/{{userManagerRoleId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{superAdminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T15 role revoke expects 204\", function () { pm.response.to.have.status(204); });",
+              "pm.sendRequest({url:pm.environment.get(\"baseUrl\")+\"/users\",method:\"GET\",header:{Authorization:\"Bearer \"+pm.environment.get(\"managerToken\")}},function(err,res){pm.test(\"T15 old manager token is denied immediately\",function(){pm.expect(err).to.equal(null);pm.expect(res.code).to.eql(403);pm.expect(res.json().error.code).to.eql(\"FORBIDDEN\");});});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T16 - User Manager cannot delete user",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/users/{{testUserId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T16 expects 403 FORBIDDEN\", function () { pm.response.to.have.status(403); pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T17 - Super Admin soft-deletes user",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/users/{{testUserId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{superAdminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T17 delete expects 204\",function(){pm.response.to.have.status(204);});",
+              "pm.sendRequest({url:pm.environment.get(\"baseUrl\")+\"/users/\"+pm.collectionVariables.get(\"testUserId\"),method:\"GET\",header:{Authorization:\"Bearer \"+pm.environment.get(\"superAdminToken\")}},function(err,res){pm.test(\"T17 soft-deleted user GET returns 404\",function(){pm.expect(err).to.equal(null);pm.expect(res.code).to.eql(404);pm.expect(res.json().error.code).to.eql(\"USER_NOT_FOUND\");});});",
+              "pm.sendRequest({url:pm.environment.get(\"baseUrl\")+\"/auth/tokens\",method:\"POST\",header:{\"Content-Type\":\"application/json\"},body:{mode:\"raw\",raw:JSON.stringify({grantType:\"password\",email:pm.collectionVariables.get(\"testEmail\"),password:\"TestUser@2026\"})}},function(err,res){pm.test(\"T17 deleted user can no longer login\",function(){pm.expect(err).to.equal(null);pm.expect(res.code).to.eql(401);pm.expect(res.json().error.code).to.eql(\"INVALID_CREDENTIALS\");});});"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T18 - Invalid User ObjectId returns 404",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/users/abc",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{superAdminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T18 expects 404 USER_NOT_FOUND, not 500\", function () { pm.response.to.have.status(404); pm.expect(pm.response.json().error.code).to.eql(\"USER_NOT_FOUND\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T19 - Duplicate Role code",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/roles",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{superAdminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"code\":\"super-admin\",\"name\":\"Another Super Admin\",\"description\":\"duplicate test\",\"permissions\":[]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T19 expects 409 ROLE_CODE_EXISTS\", function () { pm.response.to.have.status(409); pm.expect(pm.response.json().error.code).to.eql(\"ROLE_CODE_EXISTS\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T20 - Cannot modify system Role permissions",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/roles/{{memberRoleId}}/permissions",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{superAdminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"permissions\":[]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T20 expects 409 SYSTEM_ROLE_PROTECTED\", function () { pm.response.to.have.status(409); pm.expect(pm.response.json().error.code).to.eql(\"SYSTEM_ROLE_PROTECTED\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T21 - Cannot delete Role in use",
+      "request": {
+        "method": "DELETE",
+        "header": [],
+        "url": "{{baseUrl}}/roles/{{customRoleId}}",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{superAdminToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T21 expects 409 ROLE_IN_USE\", function () { pm.response.to.have.status(409); pm.expect(pm.response.json().error.code).to.eql(\"ROLE_IN_USE\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T22 - Unknown permission code",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/roles/{{customRoleId}}/permissions",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{superAdminToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"permissions\":[\"users:read\",\"users:fly\"]}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T22 expects 400 PERMISSION_NOT_FOUND\", function () { pm.response.to.have.status(400); pm.expect(pm.response.json().error.code).to.eql(\"PERMISSION_NOT_FOUND\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T23 - Client X-User-Role header is ignored",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-User-Role",
+            "value": "admin",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{memberToken}}",
+              "type": "string"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T23 member still receives 403\", function () { pm.response.to.have.status(403); pm.expect(pm.response.json().error.code).to.eql(\"FORBIDDEN\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "T24 - Malformed JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json",
+            "type": "text"
+          }
+        ],
+        "url": "{{baseUrl}}/users",
+        "auth": {
+          "type": "bearer",
+          "bearer": [
+            {
+              "key": "token",
+              "value": "{{managerToken}}",
+              "type": "string"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"email\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"T24 expects 400 MALFORMED_JSON\", function () { pm.response.to.have.status(400); pm.expect(pm.response.json().error.code).to.eql(\"MALFORMED_JSON\"); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
