@@ -90,7 +90,7 @@
     const { useState, useEffect, useCallback, useRef } = React;
 
     // Đổi API_BASE thành URL Backend khi triển khai online.
-    const API_BASE = "http://localhost:3001/api/v1";
+    const API_BASE = "ngohoangminh-website.onrender.com/api/v1";
     const TOKEN_KEY = "rbac_token";
     const getToken = () => sessionStorage.getItem(TOKEN_KEY);
     const setToken = (token) => token ? sessionStorage.setItem(TOKEN_KEY, token) : sessionStorage.removeItem(TOKEN_KEY);
